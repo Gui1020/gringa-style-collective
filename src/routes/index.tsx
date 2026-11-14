@@ -9,8 +9,8 @@ import { Stars } from "@/components/store/Stars";
 import { isOnSale, productsQueryOptions, recommendationsQueryOptions } from "@/lib/shopify";
 import { latestReviewsQueryOptions } from "@/lib/reviews";
 import heroAsset from "@/assets/hero-gringastore-garagem.jpg.asset.json";
-import roupasImg from "@/assets/categoria-roupas.jpg";
-import calcadosImg from "@/assets/categoria-calcados-usa.jpg";
+import roupasAsset from "@/assets/categoria-roupas.jpg.asset.json";
+import calcadosAsset from "@/assets/categoria-calcados-usa.jpg.asset.json";
 import marcasAsset from "@/assets/brand/gringastore-marcas.png.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -139,14 +139,15 @@ function Index() {
       {/* Categorias */}
       <section className="mx-auto grid max-w-7xl gap-4 px-4 pb-24 sm:px-6 md:grid-cols-2">
         {[
-          { label: "Roupas", categoria: "roupas" as const, img: roupasImg, sub: "Moletons, camisetas, jeans" },
-          { label: "Calçados", categoria: "calcados" as const, img: calcadosImg, sub: "Tênis, botas e mais" },
+          { label: "Roupas", categoria: "roupas" as const, img: roupasAsset.url, sub: "Moletons, camisetas, jeans" },
+          { label: "Calçados", categoria: "calcados" as const, img: calcadosAsset.url, sub: "Tênis, botas e mais" },
         ].map((c) => (
           <Link
             key={c.label}
             to="/loja"
             search={{ categoria: c.categoria }}
-            className="group relative block aspect-[4/5] overflow-hidden md:aspect-[4/4.5]"
+            aria-label={`Explorar ${c.label.toLowerCase()}`}
+            className="group relative block aspect-[4/5] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background md:aspect-[4/4.5]"
           >
             <img
               src={c.img}
@@ -154,17 +155,20 @@ function Index() {
               loading="lazy"
               width={1200}
               height={1504}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
             />
             <div className="absolute inset-0 bg-hero-fade" />
-            <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between p-8">
+            <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-3 p-5 sm:p-8">
               <div>
                 <p className="text-sm text-muted-foreground">{c.sub}</p>
-                <h3 className="font-display text-6xl uppercase md:text-8xl">{c.label}</h3>
+                <h3 className="font-display text-5xl uppercase sm:text-6xl lg:text-8xl">{c.label}</h3>
               </div>
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:-rotate-45">
-                <ArrowRight />
-              </span>
+              <div className="flex shrink-0 flex-col items-center gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wider opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 motion-reduce:transition-none">Explorar</span>
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:-rotate-45 group-hover:scale-110 group-focus-visible:-rotate-45 group-focus-visible:scale-110 motion-reduce:transition-none motion-reduce:transform-none sm:h-14 sm:w-14">
+                  <ArrowRight />
+                </span>
+              </div>
             </div>
           </Link>
         ))}
