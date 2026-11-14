@@ -34,3 +34,4 @@ use the editor.
 - Cart state lives in the Zustand store `src/stores/cartStore.ts` and checkout always uses the Storefront API `checkoutUrl` (with `channel=online_store`) opened in a new tab, because manual Shopify URLs break checkout.
 - The cart store uses `skipHydration` and is rehydrated in `useCartSync` after mount, so SSR and the first client render match.
 - Category filtering ("roupas" vs "calcados") is derived from each product's Shopify product type/title in `getCategoria`; brands come from the Shopify vendor field.
+- Account settings offer read-only Storefront diagnostics to signed-in users; publication remains in the Lovable editor because deployed app code cannot deploy itself or inspect hosting settings.

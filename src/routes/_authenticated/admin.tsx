@@ -120,6 +120,10 @@ function AdminDashboard() {
         acompanha newsletter, mensagens de contato e avaliações do site.
       </PageHeader>
 
+      <Button asChild variant="frame" className="mb-6">
+        <Link to="/configuracoes">Configuração e publicação</Link>
+      </Button>
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {shopifyLinks.map(({ label, path, icon: Icon }) => (
           <a
