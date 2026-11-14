@@ -1,9 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductGrid } from "@/components/store/ProductGrid";
-import { productsQueryOptions } from "@/lib/shopify";
+import { ProductRail } from "@/components/store/ProductRail";
+import { Newsletter } from "@/components/store/Newsletter";
+import { Stars } from "@/components/store/Stars";
+import { isOnSale, productsQueryOptions, recommendationsQueryOptions } from "@/lib/shopify";
+import { latestReviewsQueryOptions } from "@/lib/reviews";
 import heroImg from "@/assets/hero-gringa-usa.jpg";
 import roupasImg from "@/assets/categoria-roupas.jpg";
 import calcadosImg from "@/assets/categoria-calcados-usa.jpg";
@@ -27,14 +31,25 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions(8)),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(productsQueryOptions(NEW_ARRIVALS)),
+      context.queryClient.ensureQueryData(productsQueryOptions(BEST_SELLERS)),
+    ]),
   component: Index,
 });
+
+const NEW_ARRIVALS = { first: 50, sortKey: "CREATED_AT" as const, reverse: true };
+const BEST_SELLERS = { first: 8, sortKey: "BEST_SELLING" as const, reverse: false };
 
 const marquee = ["Nike", "Adidas", "Under Armour", "Levi's", "Calvin Klein", "Tommy Hilfiger"];
 
 function Index() {
-  const { data: products } = useSuspenseQuery(productsQueryOptions(8));
+  const { data: latest } = useSuspenseQuery(productsQueryOptions(NEW_ARRIVALS));
+  const { data: bestSellers } = useSuspenseQuery(productsQueryOptions(BEST_SELLERS));
+  const deals = latest.filter(isOnSale);
+  const { data: recommended = [] } = useQuery(recommendationsQueryOptions(bestSellers[0]?.node.id));
+  const { data: reviews = [] } = useQuery(latestReviewsQueryOptions());
 
   return (
     <>
@@ -63,7 +78,7 @@ function Index() {
           </p>
           <div className="mt-8 flex animate-rise flex-wrap gap-3 [animation-delay:360ms]">
             <Button asChild variant="hero" size="xl">
-              <Link to="/loja" search={{ categoria: "todos" }}>
+              <Link to="/loja">
                 Comprar agora <ArrowRight />
               </Link>
             </Button>
@@ -109,25 +124,14 @@ function Index() {
         </div>
       </section>
 
-      {/* Destaques */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <div className="mb-10 flex items-end justify-between gap-6">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
-              Acabou de chegar
-            </p>
-            <h2 className="mt-2 font-display text-5xl uppercase md:text-7xl">Destaques</h2>
-          </div>
-          <Link
-            to="/loja"
-            search={{ categoria: "todos" }}
-            className="hidden items-center gap-2 text-sm font-semibold uppercase tracking-widest hover:text-primary sm:flex"
-          >
-            Ver tudo <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <ProductGrid products={products} />
-      </section>
+      {latest.length === 0 ? (
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+          <h2 className="mb-10 font-display text-5xl uppercase md:text-7xl">Destaques</h2>
+          <ProductGrid products={[]} />
+        </section>
+      ) : (
+        <ProductRail kicker="Acabou de chegar" title="Lançamentos" products={latest} moreSearch={{ ordem: "lancamentos" }} />
+      )}
 
       {/* Categorias */}
       <section className="mx-auto grid max-w-7xl gap-4 px-4 pb-24 sm:px-6 md:grid-cols-2">
@@ -161,6 +165,52 @@ function Index() {
             </div>
           </Link>
         ))}
+      </section>
+
+      <ProductRail kicker="Os queridinhos" title="Mais vendidos" products={bestSellers} moreSearch={{ ordem: "populares" }} />
+      <ProductRail kicker="Preço de gringo" title="Ofertas especiais" products={deals} moreSearch={{ oferta: true }} />
+      <ProductRail kicker="Selecionados para você" title="Recomendados" products={recommended} />
+
+      {/* Avaliações */}
+      <section className="border-y border-border bg-card">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">Quem comprou, aprovou</p>
+          <h2 className="mt-2 font-display text-5xl uppercase md:text-6xl">Avaliações de clientes</h2>
+          {reviews.length === 0 ? (
+            <p className="mt-8 border border-dashed border-border p-8 text-center text-muted-foreground">
+              Ainda não há avaliações. Compre, avalie e ajude outros clientes a escolher.
+            </p>
+          ) : (
+            <ul className="mt-8 grid gap-4 md:grid-cols-3">
+              {reviews.map((r) => (
+                <li key={r.id} className="border border-border bg-background p-6">
+                  <Stars value={r.rating} />
+                  <p className="mt-3 text-sm leading-relaxed">“{r.comment}”</p>
+                  <p className="mt-4 text-xs text-muted-foreground">
+                    {r.author_name} ·{" "}
+                    <Link to="/product/$handle" params={{ handle: r.product_handle }} className="hover:text-primary">
+                      {r.product_title}
+                    </Link>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      {/* Newsletter */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-1 bg-flag" />
+        <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 py-20 sm:px-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="font-display text-5xl uppercase md:text-6xl">
+              Fique por dentro <span className="text-primary">primeiro</span>
+            </h2>
+            <p className="mt-2 text-muted-foreground">Lançamentos, ofertas e cupons exclusivos no seu e-mail.</p>
+          </div>
+          <Newsletter />
+        </div>
       </section>
     </>
   );
