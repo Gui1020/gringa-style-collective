@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CartDrawer } from "./CartDrawer";
+import markAsset from "@/assets/brand/gringastore-mark.png.asset.json";
+import wordmarkAsset from "@/assets/brand/gringastore-wordmark.png.asset.json";
 
 const nav = [
   { label: "Loja", categoria: "todos" as const },
@@ -9,10 +11,24 @@ const nav = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background">
+      <div className="h-1 bg-flag" />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="font-display text-2xl uppercase tracking-wide">
-          Gringa<span className="text-primary">store</span>
+        <Link to="/" className="flex items-center gap-2" aria-label="Gringastore — início">
+          <img
+            src={markAsset.url}
+            alt=""
+            width={730}
+            height={395}
+            className="h-9 w-auto mix-blend-lighten"
+          />
+          <img
+            src={wordmarkAsset.url}
+            alt="Gringastore"
+            width={1150}
+            height={125}
+            className="hidden h-5 w-auto mix-blend-lighten sm:block"
+          />
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
           {nav.map((item) => (
