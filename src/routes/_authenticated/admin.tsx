@@ -196,7 +196,7 @@ function AdminDashboard() {
   );
 }
 
-function Stat({ label, value }: { label: string; value?: number }) {
+function Stat({ label, value }: { label: string; value?: number | undefined }) {
   return (
     <div className="border border-border bg-card p-5">
       <p className="font-display text-4xl">{value ?? "—"}</p>

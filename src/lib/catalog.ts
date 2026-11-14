@@ -11,15 +11,15 @@ import {
 export type Ordem = "lancamentos" | "populares" | "menor-preco" | "maior-preco";
 
 export interface CatalogFilters {
-  categoria?: Categoria;
-  q?: string;
-  marca?: string;
-  tamanho?: string;
-  cor?: string;
-  min?: number;
-  max?: number;
-  ordem?: Ordem;
-  oferta?: boolean;
+  categoria?: Categoria | undefined;
+  q?: string | undefined;
+  marca?: string | undefined;
+  tamanho?: string | undefined;
+  cor?: string | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+  ordem?: Ordem | undefined;
+  oferta?: boolean | undefined;
 }
 
 const ORDENS: Ordem[] = ["lancamentos", "populares", "menor-preco", "maior-preco"];
@@ -32,17 +32,17 @@ const num = (v: unknown) => {
 
 /** Parses untrusted URL search params into catalog filters. */
 export function parseCatalogSearch(search: Record<string, unknown>): CatalogFilters {
-  const categoria = search.categoria;
+  const categoria = search["categoria"];
   return {
     categoria: categoria === "roupas" || categoria === "calcados" || categoria === "todos" ? categoria : undefined,
-    q: str(search.q),
-    marca: str(search.marca),
-    tamanho: str(search.tamanho),
-    cor: str(search.cor),
-    min: num(search.min),
-    max: num(search.max),
-    ordem: ORDENS.includes(search.ordem as Ordem) ? (search.ordem as Ordem) : undefined,
-    oferta: search.oferta === true || search.oferta === "true" ? true : undefined,
+    q: str(search["q"]),
+    marca: str(search["marca"]),
+    tamanho: str(search["tamanho"]),
+    cor: str(search["cor"]),
+    min: num(search["min"]),
+    max: num(search["max"]),
+    ordem: ORDENS.includes(search["ordem"] as Ordem) ? (search["ordem"] as Ordem) : undefined,
+    oferta: search["oferta"] === true || search["oferta"] === "true" ? true : undefined,
   };
 }
 

@@ -14,12 +14,16 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
     e.preventDefault();
     const form = e.currentTarget;
     const parsed = z.string().trim().toLowerCase().email().max(255).safeParse(new FormData(form).get("email"));
-    if (!parsed.success) return toast.error("Digite um e-mail válido.", { position: "top-center" });
+    if (!parsed.success) {
+      toast.error("Digite um e-mail válido.", { position: "top-center" });
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.from("newsletter_subscribers").insert({ email: parsed.data });
     setBusy(false);
     if (error && error.code !== "23505") {
-      return toast.error("Não foi possível inscrever. Tente novamente.", { position: "top-center" });
+      toast.error("Não foi possível inscrever. Tente novamente.", { position: "top-center" });
+      return;
     }
     setDone(true);
     form.reset();

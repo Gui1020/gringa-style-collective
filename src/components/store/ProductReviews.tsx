@@ -26,8 +26,9 @@ export function ProductReviews({ handle, title }: { handle: string; title: strin
       const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
       const name = profile?.full_name?.trim() || user.email?.split("@")[0] || "Cliente";
       // Show first name + initial only, to protect customer privacy.
-      const [first, ...rest] = name.split(" ");
-      const author = rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first;
+      const [first = "Cliente", ...rest] = name.split(" ");
+      const last = rest[rest.length - 1];
+      const author = last ? `${first} ${last[0]}.` : first;
       const { error } = await supabase.from("reviews").insert({
         user_id: user.id,
         product_handle: handle,
@@ -49,8 +50,14 @@ export function ProductReviews({ handle, title }: { handle: string; title: strin
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (rating < 1) return toast.error("Escolha de 1 a 5 estrelas.", { position: "top-center" });
-    if (comment.trim().length < 5) return toast.error("Escreva um comentário um pouco maior.", { position: "top-center" });
+    if (rating < 1) {
+      toast.error("Escolha de 1 a 5 estrelas.", { position: "top-center" });
+      return;
+    }
+    if (comment.trim().length < 5) {
+      toast.error("Escreva um comentário um pouco maior.", { position: "top-center" });
+      return;
+    }
     submit.mutate();
   };
 

@@ -14,8 +14,8 @@ declare global {
  * (VITE_GA_ID, VITE_META_PIXEL_ID). Tracks a page view on every navigation.
  */
 export function Analytics() {
-  const gaId = import.meta.env.VITE_GA_ID as string | undefined;
-  const pixelId = import.meta.env.VITE_META_PIXEL_ID as string | undefined;
+  const gaId = import.meta.env["VITE_GA_ID"] as string | undefined;
+  const pixelId = import.meta.env["VITE_META_PIXEL_ID"] as string | undefined;
   const href = useRouterState({ select: (s) => s.location.href });
 
   useEffect(() => {

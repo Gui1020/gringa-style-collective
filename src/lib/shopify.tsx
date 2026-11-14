@@ -292,7 +292,7 @@ export async function updateCartDiscountCodes(
 ): Promise<{ cart: CartSummary | null; error?: string }> {
   const data = await storefrontApiRequest(CART_DISCOUNT_MUTATION, { cartId, discountCodes: codes });
   const errors: UserError[] = data?.data?.cartDiscountCodesUpdate?.userErrors ?? [];
-  if (errors.length) return { cart: null, error: errors[0].message };
+  if (errors.length) return { cart: null, error: errors[0]?.message ?? "Erro" };
   return { cart: data?.data?.cartDiscountCodesUpdate?.cart ?? null };
 }
 
