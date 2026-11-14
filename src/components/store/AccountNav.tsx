@@ -8,6 +8,7 @@ const links = [
   { to: "/conta", label: "Minha conta" },
   { to: "/pedidos", label: "Meus pedidos" },
   { to: "/favoritos", label: "Favoritos" },
+  { to: "/configuracoes", label: "Configuração da loja" },
 ] as const;
 
 export function AccountNav() {
