@@ -17,6 +17,7 @@ Decisions: name is "Gringastore" (logo). Shopify handles checkout, payments (PIX
 - [ ] Meus pedidos — BLOCKED: needs Shopify Admin API app credentials from owner
 
 ## Later / blocked
+- [ ] Hero background: make imagery more men's-fashion focused (owner request)
 - [ ] Google Analytics / Meta Pixel — needs IDs from owner
 - [ ] Installment count text — needs owner's rule
 - [ ] Real product catalog — needs owner's product list
