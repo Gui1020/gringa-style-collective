@@ -226,7 +226,7 @@ export function getOptionValues(product: ShopifyProduct, kind: "size" | "color")
     .flatMap((o) => o.values);
 }
 
-export const __unused_normalize = (v: string) =>
+export const normalize = (v: string) =>
   v
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
