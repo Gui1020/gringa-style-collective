@@ -40,7 +40,7 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
   };
 
   return (
-    <article className="group flex flex-col">
+    <article className="group relative flex flex-col transition-transform duration-500 ease-out hover:z-10 hover:-translate-y-3 hover:scale-[1.03] focus-within:z-10 focus-within:-translate-y-3 focus-within:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none">
       <Link
         to="/product/$handle"
         params={{ handle: node.handle }}
@@ -52,14 +52,14 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
               src={image.url}
               alt={image.altText ?? node.title}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 group-focus-within:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
             />
             {hoverImage && (
               <img
                 src={hoverImage.url}
                 alt=""
                 loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none"
               />
             )}
           </>
