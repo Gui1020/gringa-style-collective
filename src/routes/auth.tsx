@@ -100,7 +100,9 @@ function AuthPage() {
         toast.error(
           error.message.toLowerCase().includes("registered")
             ? "Este e-mail já tem cadastro. Tente entrar."
-            : error.message.toLowerCase().includes("password")
+            : error.message.toLowerCase().includes("invalid")
+              ? "Use um e-mail válido."
+              : error.message.toLowerCase().includes("password")
               ? "Escolha uma senha mais forte."
               : "Não foi possível criar a conta.",
           { position: "top-center" },
