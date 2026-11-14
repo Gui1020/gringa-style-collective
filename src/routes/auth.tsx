@@ -12,12 +12,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 
-type AuthSearch = { modo?: "entrar" | "cadastro"; redirect?: string };
+type AuthSearch = { modo?: "entrar" | "cadastro" | undefined; redirect?: string | undefined };
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): AuthSearch => ({
-    modo: search.modo === "cadastro" ? "cadastro" : search.modo === "entrar" ? "entrar" : undefined,
-    redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+    modo: search["modo"] === "cadastro" ? "cadastro" : search["modo"] === "entrar" ? "entrar" : undefined,
+    redirect: typeof search["redirect"] === "string" ? search["redirect"] : undefined,
   }),
   head: () => ({
     meta: [

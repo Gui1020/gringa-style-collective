@@ -47,7 +47,7 @@ function ResetPassword() {
       .min(8, "A senha precisa de pelo menos 8 caracteres")
       .max(72)
       .safeParse(new FormData(e.currentTarget).get("password"));
-    if (!parsed.success) return setError(parsed.error.issues[0].message);
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message);
     setError(undefined);
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: parsed.data });

@@ -7,7 +7,7 @@ export function Price({
   size = "md",
 }: {
   price: Money;
-  compareAt?: Money | null;
+  compareAt?: Money | null | undefined;
   size?: "md" | "lg";
 }) {
   const off = getDiscountPercent(price, compareAt);
