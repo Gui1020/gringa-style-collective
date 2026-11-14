@@ -137,7 +137,7 @@ function Index() {
       )}
 
       {/* Categorias */}
-      <section className="mx-auto grid max-w-7xl gap-4 px-4 pb-24 sm:px-6 md:grid-cols-2">
+      <section className="mx-auto grid max-w-7xl gap-6 px-4 pb-24 sm:px-6 md:grid-cols-2">
         {[
           { label: "Roupas", categoria: "roupas" as const, img: roupasAsset.url, sub: "Moletons, camisetas, jeans" },
           { label: "Calçados", categoria: "calcados" as const, img: calcadosAsset.url, sub: "Tênis, botas e mais" },
@@ -147,7 +147,7 @@ function Index() {
             to="/loja"
             search={{ categoria: c.categoria }}
             aria-label={`Explorar ${c.label.toLowerCase()}`}
-            className="group relative block aspect-[4/5] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background md:aspect-[4/4.5]"
+            className="group relative block aspect-[4/5] overflow-hidden outline-none transition-transform duration-500 ease-out hover:z-10 hover:-translate-y-3 hover:scale-[1.03] focus-visible:z-10 focus-visible:-translate-y-3 focus-visible:scale-[1.03] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transform-none motion-reduce:transition-none md:aspect-[4/4.5]"
           >
             <img
               src={c.img}
