@@ -248,9 +248,58 @@ export interface CartLineInput {
   quantity: number;
 }
 
-const CART_QUERY = `
-  query cart($id: ID!) { cart(id: $id) { id totalQuantity } }
+const CART_SUMMARY_FIELDS = `
+  id
+  totalQuantity
+  checkoutUrl
+  cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } }
+  discountCodes { code applicable }
 `;
+
+const CART_QUERY = `
+  query cart($id: ID!) { cart(id: $id) { ${CART_SUMMARY_FIELDS} } }
+`;
+
+const CART_DISCOUNT_MUTATION = `
+  mutation cartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]) {
+    cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {
+      cart { ${CART_SUMMARY_FIELDS} }
+      userErrors { field message }
+    }
+  }
+`;
+
+const CART_BUYER_MUTATION = `
+  mutation cartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) {
+    cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+      cart { id }
+      userErrors { field message }
+    }
+  }
+`;
+
+export interface CartSummary {
+  id: string;
+  totalQuantity: number;
+  checkoutUrl: string;
+  cost: { subtotalAmount: Money; totalAmount: Money };
+  discountCodes: Array<{ code: string; applicable: boolean }>;
+}
+
+export async function updateCartDiscountCodes(
+  cartId: string,
+  codes: string[],
+): Promise<{ cart: CartSummary | null; error?: string }> {
+  const data = await storefrontApiRequest(CART_DISCOUNT_MUTATION, { cartId, discountCodes: codes });
+  const errors: UserError[] = data?.data?.cartDiscountCodesUpdate?.userErrors ?? [];
+  if (errors.length) return { cart: null, error: errors[0].message };
+  return { cart: data?.data?.cartDiscountCodesUpdate?.cart ?? null };
+}
+
+/** Prefills the Shopify checkout with the signed-in customer's email. */
+export async function setCartBuyerEmail(cartId: string, email: string) {
+  await storefrontApiRequest(CART_BUYER_MUTATION, { cartId, buyerIdentity: { email } });
+}
 
 const CART_CREATE_MUTATION = `
   mutation cartCreate($input: CartInput!) {
@@ -315,8 +364,10 @@ function isCartNotFoundError(userErrors: UserError[]) {
   );
 }
 
-export async function fetchCart(cartId: string) {
-  return storefrontApiRequest(CART_QUERY, { id: cartId });
+export async function fetchCart(cartId: string): Promise<{ cart: CartSummary | null } | null> {
+  const data = await storefrontApiRequest(CART_QUERY, { id: cartId });
+  if (!data) return null; // API unavailable: keep local cart
+  return { cart: data?.data?.cart ?? null };
 }
 
 export async function createShopifyCart(
