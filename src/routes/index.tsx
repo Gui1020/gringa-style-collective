@@ -8,7 +8,7 @@ import { Newsletter } from "@/components/store/Newsletter";
 import { Stars } from "@/components/store/Stars";
 import { isOnSale, productsQueryOptions, recommendationsQueryOptions } from "@/lib/shopify";
 import { latestReviewsQueryOptions } from "@/lib/reviews";
-import heroImg from "@/assets/hero-moda-masculina.jpg";
+import heroImg from "@/assets/hero-gringastore-premium.jpg";
 import roupasImg from "@/assets/categoria-roupas.jpg";
 import calcadosImg from "@/assets/categoria-calcados-usa.jpg";
 import marcasAsset from "@/assets/brand/gringastore-marcas.png.asset.json";
@@ -57,7 +57,7 @@ function Index() {
       <section className="relative isolate overflow-hidden">
         <img
           src={heroImg}
-          alt="Modelo vestindo jaqueta, calça cargo e tênis em frente à bandeira dos EUA"
+          alt="Modelo de jaqueta de couro e tênis brancos em garagem escura com bandeira dos EUA"
           width={1920}
           height={1280}
           className="absolute inset-0 -z-10 h-full w-full animate-kenburns object-cover object-[center_30%] will-change-transform motion-reduce:animate-none"
