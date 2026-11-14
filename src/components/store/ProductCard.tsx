@@ -2,7 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { formatPrice, type ShopifyProduct } from "@/lib/shopify";
+import { isOnSale, type ShopifyProduct } from "@/lib/shopify";
+import { FavoriteButton } from "./FavoriteButton";
+import { Price } from "./Price";
 import { useCartStore } from "@/stores/cartStore";
 
 export function ProductCard({ product }: { product: ShopifyProduct }) {
@@ -16,6 +18,8 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
   const image = node.images.edges[0]?.node;
   const hoverImage = node.images.edges[1]?.node;
   const soldOut = !variants.some((v) => v.node.availableForSale);
+  const onSale = isOnSale(product);
+  const compareAt = firstVariant?.compareAtPrice ?? null;
 
   const handleAdd = async () => {
     if (!firstVariant) return;
@@ -64,11 +68,19 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
             Gringa
           </div>
         )}
-        {soldOut && (
-          <span className="absolute left-3 top-3 bg-foreground px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-background">
-            Esgotado
-          </span>
-        )}
+        <div className="absolute left-3 top-3 flex flex-col gap-1">
+          {soldOut && (
+            <span className="bg-foreground px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-background">
+              Esgotado
+            </span>
+          )}
+          {!soldOut && onSale && (
+            <span className="bg-primary px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-primary-foreground">
+              Oferta
+            </span>
+          )}
+        </div>
+        <FavoriteButton handle={node.handle} className="absolute right-3 top-3" />
       </Link>
       <div className="mt-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -87,9 +99,9 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
           {node.description && (
             <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{node.description}</p>
           )}
-          <p className="mt-2 font-display text-xl tracking-wide">
-            {formatPrice(node.priceRange.minVariantPrice)}
-          </p>
+          <div className="mt-2">
+            <Price price={firstVariant?.price ?? node.priceRange.minVariantPrice} compareAt={compareAt} />
+          </div>
         </div>
         {hasChoices ? (
           <Button asChild variant="frame" size="sm" className="shrink-0 text-xs">

@@ -20,7 +20,11 @@ export interface ShopifyProduct {
     handle: string;
     vendor: string;
     productType: string;
-    priceRange: { minVariantPrice: Money };
+    tags: string[];
+    createdAt: string;
+    availableForSale: boolean;
+    priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
+    compareAtPriceRange: { maxVariantPrice: Money };
     images: { edges: Array<{ node: { url: string; altText: string | null } }> };
     variants: {
       edges: Array<{
@@ -28,7 +32,9 @@ export interface ShopifyProduct {
           id: string;
           title: string;
           price: Money;
+          compareAtPrice: Money | null;
           availableForSale: boolean;
+          image: { url: string; altText: string | null } | null;
           selectedOptions: Array<{ name: string; value: string }>;
         };
       }>;
@@ -44,15 +50,21 @@ const PRODUCT_FIELDS = `
   handle
   vendor
   productType
-  priceRange { minVariantPrice { amount currencyCode } }
-  images(first: 5) { edges { node { url altText } } }
+  tags
+  createdAt
+  availableForSale
+  priceRange { minVariantPrice { amount currencyCode } maxVariantPrice { amount currencyCode } }
+  compareAtPriceRange { maxVariantPrice { amount currencyCode } }
+  images(first: 10) { edges { node { url altText } } }
   variants(first: 50) {
     edges {
       node {
         id
         title
         price { amount currencyCode }
+        compareAtPrice { amount currencyCode }
         availableForSale
+        image { url altText }
         selectedOptions { name value }
       }
     }
@@ -60,11 +72,19 @@ const PRODUCT_FIELDS = `
   options { name values }
 `;
 
+export type ProductSortKey = "CREATED_AT" | "BEST_SELLING" | "PRICE" | "TITLE";
+
 const PRODUCTS_QUERY = `
-  query GetProducts($first: Int!, $query: String) {
-    products(first: $first, query: $query, sortKey: CREATED_AT, reverse: true) {
+  query GetProducts($first: Int!, $query: String, $sortKey: ProductSortKeys, $reverse: Boolean) {
+    products(first: $first, query: $query, sortKey: $sortKey, reverse: $reverse) {
       edges { node { ${PRODUCT_FIELDS} } }
     }
+  }
+`;
+
+const RECOMMENDATIONS_QUERY = `
+  query Recs($productId: ID!) {
+    productRecommendations(productId: $productId) { ${PRODUCT_FIELDS} }
   }
 `;
 
@@ -115,9 +135,32 @@ export async function storefrontApiRequest(query: string, variables: Record<stri
   return data;
 }
 
-export async function fetchProducts(first = 50, query?: string): Promise<ShopifyProduct[]> {
-  const data = await storefrontApiRequest(PRODUCTS_QUERY, { first, query: query ?? null });
+export interface ProductListOptions {
+  first?: number;
+  query?: string;
+  sortKey?: ProductSortKey;
+  reverse?: boolean;
+}
+
+export async function fetchProducts({
+  first = 50,
+  query,
+  sortKey = "CREATED_AT",
+  reverse = true,
+}: ProductListOptions = {}): Promise<ShopifyProduct[]> {
+  const data = await storefrontApiRequest(PRODUCTS_QUERY, {
+    first,
+    query: query ?? null,
+    sortKey,
+    reverse,
+  });
   return data?.data?.products?.edges ?? [];
+}
+
+export async function fetchRecommendations(productId: string): Promise<ShopifyProduct[]> {
+  const data = await storefrontApiRequest(RECOMMENDATIONS_QUERY, { productId });
+  const nodes: ShopifyProduct["node"][] = data?.data?.productRecommendations ?? [];
+  return nodes.map((node) => ({ node }));
 }
 
 export async function fetchProductByHandle(handle: string): Promise<ShopifyProduct | null> {
@@ -126,11 +169,18 @@ export async function fetchProductByHandle(handle: string): Promise<ShopifyProdu
   return node ? { node } : null;
 }
 
-export const productsQueryOptions = (first = 50) =>
+export const productsQueryOptions = (opts: ProductListOptions = {}) =>
   queryOptions({
-    queryKey: ["shopify", "products", first],
-    queryFn: () => fetchProducts(first),
+    queryKey: ["shopify", "products", opts],
+    queryFn: () => fetchProducts(opts),
     staleTime: 60_000,
+  });
+
+export const recommendationsQueryOptions = (productId: string | undefined) =>
+  queryOptions({
+    queryKey: ["shopify", "recommendations", productId],
+    queryFn: () => (productId ? fetchRecommendations(productId) : Promise.resolve([])),
+    staleTime: 5 * 60_000,
   });
 
 export const productQueryOptions = (handle: string) =>
@@ -150,7 +200,33 @@ export function formatPrice(money: Money) {
   }
 }
 
-const normalize = (v: string) =>
+/** Returns the discount percent when the product is on sale (compare-at price above price). */
+export function getDiscountPercent(price: Money, compareAt: Money | null | undefined): number | null {
+  if (!compareAt) return null;
+  const p = parseFloat(price.amount);
+  const c = parseFloat(compareAt.amount);
+  if (!(c > p) || p <= 0) return null;
+  return Math.round((1 - p / c) * 100);
+}
+
+export function isOnSale(product: ShopifyProduct): boolean {
+  return product.node.variants.edges.some(
+    (v) => getDiscountPercent(v.node.price, v.node.compareAtPrice) !== null,
+  );
+}
+
+/** Option names Shopify stores may use for size and color. */
+const SIZE_NAMES = ["tamanho", "size", "numero", "número"];
+const COLOR_NAMES = ["cor", "color", "colour"];
+
+export function getOptionValues(product: ShopifyProduct, kind: "size" | "color"): string[] {
+  const names = kind === "size" ? SIZE_NAMES : COLOR_NAMES;
+  return product.node.options
+    .filter((o) => names.includes(normalize(o.name)))
+    .flatMap((o) => o.values);
+}
+
+export const normalize = (v: string) =>
   v
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -172,9 +248,58 @@ export interface CartLineInput {
   quantity: number;
 }
 
-const CART_QUERY = `
-  query cart($id: ID!) { cart(id: $id) { id totalQuantity } }
+const CART_SUMMARY_FIELDS = `
+  id
+  totalQuantity
+  checkoutUrl
+  cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } }
+  discountCodes { code applicable }
 `;
+
+const CART_QUERY = `
+  query cart($id: ID!) { cart(id: $id) { ${CART_SUMMARY_FIELDS} } }
+`;
+
+const CART_DISCOUNT_MUTATION = `
+  mutation cartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]) {
+    cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {
+      cart { ${CART_SUMMARY_FIELDS} }
+      userErrors { field message }
+    }
+  }
+`;
+
+const CART_BUYER_MUTATION = `
+  mutation cartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) {
+    cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+      cart { id }
+      userErrors { field message }
+    }
+  }
+`;
+
+export interface CartSummary {
+  id: string;
+  totalQuantity: number;
+  checkoutUrl: string;
+  cost: { subtotalAmount: Money; totalAmount: Money };
+  discountCodes: Array<{ code: string; applicable: boolean }>;
+}
+
+export async function updateCartDiscountCodes(
+  cartId: string,
+  codes: string[],
+): Promise<{ cart: CartSummary | null; error?: string }> {
+  const data = await storefrontApiRequest(CART_DISCOUNT_MUTATION, { cartId, discountCodes: codes });
+  const errors: UserError[] = data?.data?.cartDiscountCodesUpdate?.userErrors ?? [];
+  if (errors.length) return { cart: null, error: errors[0]?.message ?? "Erro" };
+  return { cart: data?.data?.cartDiscountCodesUpdate?.cart ?? null };
+}
+
+/** Prefills the Shopify checkout with the signed-in customer's email. */
+export async function setCartBuyerEmail(cartId: string, email: string) {
+  await storefrontApiRequest(CART_BUYER_MUTATION, { cartId, buyerIdentity: { email } });
+}
 
 const CART_CREATE_MUTATION = `
   mutation cartCreate($input: CartInput!) {
@@ -239,8 +364,10 @@ function isCartNotFoundError(userErrors: UserError[]) {
   );
 }
 
-export async function fetchCart(cartId: string) {
-  return storefrontApiRequest(CART_QUERY, { id: cartId });
+export async function fetchCart(cartId: string): Promise<{ cart: CartSummary | null } | null> {
+  const data = await storefrontApiRequest(CART_QUERY, { id: cartId });
+  if (!data) return null; // API unavailable: keep local cart
+  return { cart: data?.data?.cart ?? null };
 }
 
 export async function createShopifyCart(

@@ -5,7 +5,9 @@ import {
   createShopifyCart,
   fetchCart,
   removeLineFromShopifyCart,
+  updateCartDiscountCodes,
   updateShopifyCartLine,
+  type CartSummary,
   type ShopifyProduct,
 } from "@/lib/shopify";
 
@@ -26,7 +28,10 @@ interface CartStore {
   isLoading: boolean;
   isSyncing: boolean;
   isOpen: boolean;
+  summary: CartSummary | null;
   setOpen: (open: boolean) => void;
+  applyDiscount: (code: string) => Promise<{ ok: boolean; message: string }>;
+  removeDiscount: (code: string) => Promise<void>;
   addItem: (item: Omit<CartItem, "lineId">) => Promise<boolean>;
   updateQuantity: (variantId: string, quantity: number) => Promise<void>;
   removeItem: (variantId: string) => Promise<void>;
@@ -44,7 +49,35 @@ export const useCartStore = create<CartStore>()(
       isLoading: false,
       isSyncing: false,
       isOpen: false,
+      summary: null,
       setOpen: (open) => set({ isOpen: open }),
+
+      applyDiscount: async (code) => {
+        const { cartId, summary } = get();
+        const clean = code.trim().toUpperCase();
+        if (!cartId || !clean) return { ok: false, message: "Adicione itens antes de usar um cupom." };
+        const existing = (summary?.discountCodes ?? []).map((d) => d.code);
+        const result = await updateCartDiscountCodes(cartId, Array.from(new Set([...existing, clean])));
+        if (!result.cart) return { ok: false, message: result.error ?? "Não foi possível aplicar o cupom." };
+        set({ summary: result.cart });
+        const applied = result.cart.discountCodes.find((d) => d.code.toUpperCase() === clean);
+        if (!applied?.applicable) {
+          // Keep invalid codes off the cart.
+          const valid = result.cart.discountCodes.filter((d) => d.applicable).map((d) => d.code);
+          const cleaned = await updateCartDiscountCodes(cartId, valid);
+          if (cleaned.cart) set({ summary: cleaned.cart });
+          return { ok: false, message: "Cupom inválido ou não aplicável a estes produtos." };
+        }
+        return { ok: true, message: `Cupom ${clean} aplicado!` };
+      },
+
+      removeDiscount: async (code) => {
+        const { cartId, summary } = get();
+        if (!cartId) return;
+        const rest = (summary?.discountCodes ?? []).map((d) => d.code).filter((c) => c !== code);
+        const result = await updateCartDiscountCodes(cartId, rest);
+        if (result.cart) set({ summary: result.cart });
+      },
 
       addItem: async (item) => {
         const { items, cartId, clearCart } = get();
@@ -92,6 +125,7 @@ export const useCartStore = create<CartStore>()(
           return false;
         } finally {
           set({ isLoading: false });
+          void get().syncCart(); // refresh totals and discounts from Shopify
         }
       },
 
@@ -117,6 +151,7 @@ export const useCartStore = create<CartStore>()(
           console.error("Failed to update quantity:", error);
         } finally {
           set({ isLoading: false });
+          void get().syncCart(); // refresh totals and discounts from Shopify
         }
       },
 
@@ -138,10 +173,11 @@ export const useCartStore = create<CartStore>()(
           console.error("Failed to remove item:", error);
         } finally {
           set({ isLoading: false });
+          void get().syncCart(); // refresh totals and discounts from Shopify
         }
       },
 
-      clearCart: () => set({ items: [], cartId: null, checkoutUrl: null }),
+      clearCart: () => set({ items: [], cartId: null, checkoutUrl: null, summary: null }),
       getCheckoutUrl: () => get().checkoutUrl,
 
       syncCart: async () => {
@@ -149,10 +185,11 @@ export const useCartStore = create<CartStore>()(
         if (!cartId || isSyncing) return;
         set({ isSyncing: true });
         try {
-          const data = await fetchCart(cartId);
-          if (!data) return;
-          const cart = data?.data?.cart;
+          const result = await fetchCart(cartId);
+          if (!result) return;
+          const cart = result.cart;
           if (!cart || cart.totalQuantity === 0) clearCart();
+          else set({ summary: cart });
         } catch (error) {
           console.error("Failed to sync cart with Shopify:", error);
         } finally {
