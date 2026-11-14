@@ -57,10 +57,10 @@ function Index() {
       <section className="relative isolate overflow-hidden">
         <img
           src={heroImg}
-          alt="Modelo vestindo jaqueta, calça cargo e tênis"
-          width={1280}
-          height={1600}
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-[center_20%] md:left-auto md:w-3/5"
+          alt="Modelo vestindo jaqueta, calça cargo e tênis em frente à bandeira dos EUA"
+          width={1920}
+          height={1280}
+          className="absolute inset-0 -z-10 h-full w-full animate-kenburns object-cover object-[center_30%] will-change-transform motion-reduce:animate-none"
         />
         <div className="absolute inset-0 -z-10 bg-side-fade max-md:hidden" />
         <div className="absolute inset-0 -z-10 bg-hero-fade" />

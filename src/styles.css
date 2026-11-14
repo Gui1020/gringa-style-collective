@@ -84,6 +84,16 @@
   --animate-marquee: marquee 28s linear infinite;
   --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-page: page-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-kenburns: kenburns 24s ease-in-out infinite alternate;
+
+  @keyframes kenburns {
+    from {
+      transform: scale(1) translate(0, 0);
+    }
+    to {
+      transform: scale(1.12) translate(-1.5%, -2%);
+    }
+  }
 
   @keyframes page-in {
     from {
