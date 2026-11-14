@@ -125,6 +125,7 @@ export const useCartStore = create<CartStore>()(
           return false;
         } finally {
           set({ isLoading: false });
+          void get().syncCart(); // refresh totals and discounts from Shopify
         }
       },
 
@@ -150,6 +151,7 @@ export const useCartStore = create<CartStore>()(
           console.error("Failed to update quantity:", error);
         } finally {
           set({ isLoading: false });
+          void get().syncCart(); // refresh totals and discounts from Shopify
         }
       },
 
@@ -171,6 +173,7 @@ export const useCartStore = create<CartStore>()(
           console.error("Failed to remove item:", error);
         } finally {
           set({ isLoading: false });
+          void get().syncCart(); // refresh totals and discounts from Shopify
         }
       },
 
