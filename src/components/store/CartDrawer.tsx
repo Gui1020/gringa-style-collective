@@ -8,40 +8,19 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { ShoppingBag, Minus, Plus, Trash2, ArrowUpRight, Loader2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ShoppingBag, Minus, Plus, Trash2 } from "lucide-react";
+import { CartSummaryBox } from "./CartSummaryBox";
 import { useCartStore } from "@/stores/cartStore";
 import { formatPrice } from "@/lib/shopify";
 
 export function CartDrawer() {
-  const {
-    items,
-    isLoading,
-    isSyncing,
-    isOpen,
-    setOpen,
-    updateQuantity,
-    removeItem,
-    getCheckoutUrl,
-    syncCart,
-  } = useCartStore();
+  const { items, isOpen, setOpen, updateQuantity, removeItem, syncCart } = useCartStore();
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = items.reduce(
-    (sum, item) => sum + parseFloat(item.price.amount) * item.quantity,
-    0,
-  );
-  const currency = items[0]?.price.currencyCode ?? "BRL";
 
   useEffect(() => {
     if (isOpen) syncCart();
   }, [isOpen, syncCart]);
-
-  const handleCheckout = () => {
-    const checkoutUrl = getCheckoutUrl();
-    if (checkoutUrl) {
-      window.open(checkoutUrl, "_blank");
-      setOpen(false);
-    }
-  };
 
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
@@ -143,30 +122,15 @@ export function CartDrawer() {
                   })}
                 </ul>
               </div>
-              <div className="flex-shrink-0 space-y-4 border-t border-border pt-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm uppercase tracking-widest text-muted-foreground">
-                    Total
-                  </span>
-                  <span className="font-display text-3xl">
-                    {formatPrice({ amount: String(totalPrice), currencyCode: currency })}
-                  </span>
-                </div>
-                <Button
-                  onClick={handleCheckout}
-                  variant="hero"
-                  size="xl"
-                  className="w-full"
-                  disabled={items.length === 0 || isLoading || isSyncing}
+              <div className="flex-shrink-0 space-y-3 border-t border-border pt-4">
+                <CartSummaryBox onCheckout={() => setOpen(false)} />
+                <Link
+                  to="/carrinho"
+                  onClick={() => setOpen(false)}
+                  className="block text-center text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground hover:text-primary"
                 >
-                  {isLoading || isSyncing ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <>
-                      Finalizar compra <ArrowUpRight />
-                    </>
-                  )}
-                </Button>
+                  Ver carrinho completo
+                </Link>
               </div>
             </>
           )}
