@@ -171,7 +171,7 @@
 
   --gradient-hero: linear-gradient(
     180deg,
-    color-mix(in oklab, var(--background) 0%, transparent) 60%,
+    transparent 60%,
     var(--background) 100%
   );
   --gradient-side: linear-gradient(
