@@ -8,7 +8,7 @@ import { Newsletter } from "@/components/store/Newsletter";
 import { Stars } from "@/components/store/Stars";
 import { isOnSale, productsQueryOptions, recommendationsQueryOptions } from "@/lib/shopify";
 import { latestReviewsQueryOptions } from "@/lib/reviews";
-import heroImg from "@/assets/hero-gringastore-premium.jpg";
+import heroAsset from "@/assets/hero-gringastore-garagem.jpg.asset.json";
 import roupasImg from "@/assets/categoria-roupas.jpg";
 import calcadosImg from "@/assets/categoria-calcados-usa.jpg";
 import marcasAsset from "@/assets/brand/gringastore-marcas.png.asset.json";
@@ -56,7 +56,10 @@ function Index() {
       {/* Hero */}
       <section className="relative isolate overflow-hidden">
         <img
-          src={heroImg}
+          src={heroAsset.url}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
           alt="Modelo de jaqueta de couro e tênis brancos em garagem escura com bandeira dos EUA"
           width={1920}
           height={1280}
