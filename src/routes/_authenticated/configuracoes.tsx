@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, ExternalLink, RefreshCw, Settings2, Store, Globe } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AccountNav } from "@/components/store/AccountNav";
 import { PageHeader } from "@/components/store/PageHeader";
-import { checkShopifyConnection, connectionQueryOptions } from "@/lib/shopify-connection";
+import { checkShopifyConnection } from "@/lib/shopify-connection";
 import { SHOPIFY_ADMIN_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
@@ -23,9 +23,11 @@ export const Route = createFileRoute("/_authenticated/configuracoes")({
 });
 
 // Connection failures stay inside this page rather than replacing the account layout.
-const settingsOptions = () => ({
-  ...connectionQueryOptions(),
+const settingsOptions = () => queryOptions({
   queryKey: ["shopify", "settings-status"],
+  staleTime: 0,
+  retry: false,
+  refetchOnWindowFocus: false,
   queryFn: async () => {
     try { return { result: await checkShopifyConnection(), error: false }; }
     catch { return { result: null, error: true }; }
