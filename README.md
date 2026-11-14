@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Gringa Style Collective
+
+Quero fazer um site de vendas de roupas e calçados que se chama "Gringastore" o objetivo e chamar a ateção do clintes com os produtos incriveis, vender varias marcas de roupas
+
+tabem quero que integre com o shopyfy para que isso funcione como um ecommece completo
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/1d44ddb0-ff80-4886-b0be-f174e2d36dd3).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
