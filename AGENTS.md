@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Storefront data comes only from the Shopify Storefront API via `src/lib/shopify.tsx` (API version 2026-10); never add mock products, because the catalog lives in Shopify.
+- Cart state lives in the Zustand store `src/stores/cartStore.ts` and checkout always uses the Storefront API `checkoutUrl` (with `channel=online_store`) opened in a new tab, because manual Shopify URLs break checkout.
+- The cart store uses `skipHydration` and is rehydrated in `useCartSync` after mount, so SSR and the first client render match.
+- Category filtering ("roupas" vs "calcados") is derived from each product's Shopify product type/title in `getCategoria`; brands come from the Shopify vendor field.
