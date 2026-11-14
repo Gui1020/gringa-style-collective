@@ -153,15 +153,15 @@ function AuthPage() {
         <>
           <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate>
             {mode === "cadastro" && (
-              <Field label="Nome completo" name="name" autoComplete="name" error={} />
+              <Field label="Nome completo" name="name" autoComplete="name" error={errors["name"]} />
             )}
-            <Field label="E-mail" name="email" type="email" autoComplete="email" error={} />
+            <Field label="E-mail" name="email" type="email" autoComplete="email" error={errors["email"]} />
             <Field
               label="Senha"
               name="password"
               type="password"
               autoComplete={mode === "entrar" ? "current-password" : "new-password"}
-              error={}
+              error={errors["password"]}
             />
             {mode === "entrar" && (
               <Link to="/recuperar-senha" className="block text-right text-sm text-muted-foreground hover:text-primary">

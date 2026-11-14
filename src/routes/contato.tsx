@@ -78,14 +78,14 @@ function Contact() {
         ) : (
           <form onSubmit={onSubmit} className="space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Nome" name="name" autoComplete="name" error={} />
-              <Field label="E-mail" name="email" type="email" autoComplete="email" error={} />
+              <Field label="Nome" name="name" autoComplete="name" error={errors["name"]} />
+              <Field label="E-mail" name="email" type="email" autoComplete="email" error={errors["email"]} />
             </div>
-            <Field label="Assunto" name="subject" error={} />
+            <Field label="Assunto" name="subject" error={errors["subject"]} />
             <div className="space-y-1.5">
               <Label htmlFor="message">Mensagem</Label>
-              <Textarea id="message" name="message" rows={6} maxLength={2000} aria-invalid={!!} />
-              { && <p className="text-sm text-destructive">{}</p>}
+              <Textarea id="message" name="message" rows={6} maxLength={2000} aria-invalid={!!errors["message"]} />
+              {errors["message"] && <p className="text-sm text-destructive">{errors["message"]}</p>}
             </div>
             <Button type="submit" variant="hero" size="xl" disabled={busy}>
               {busy ? <Loader2 className="animate-spin" /> : "Enviar mensagem"}

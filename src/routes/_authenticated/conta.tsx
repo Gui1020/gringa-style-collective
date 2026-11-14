@@ -180,9 +180,9 @@ function AccountPage() {
             <Loader2 className="mt-6 animate-spin" />
           ) : (
             <form key={profile.data?.updated_at} onSubmit={onProfile} className="mt-6 space-y-4" noValidate>
-              <Field label="Nome completo" name="full_name" defaultValue={profile.data?.full_name ?? ""} error={} />
+              <Field label="Nome completo" name="full_name" defaultValue={profile.data?.full_name ?? ""} error={profileErrors["full_name"]} />
               <Field label="E-mail" name="email" value={user.email ?? ""} disabled readOnly />
-              <Field label="Telefone / WhatsApp" name="phone" defaultValue={profile.data?.phone ?? ""} error={} />
+              <Field label="Telefone / WhatsApp" name="phone" defaultValue={profile.data?.phone ?? ""} error={profileErrors["phone"]} />
               <Button type="submit" variant="hero" size="lg" disabled={saveProfile.isPending}>
                 {saveProfile.isPending ? <Loader2 className="animate-spin" /> : "Salvar dados"}
               </Button>
@@ -232,17 +232,17 @@ function AccountPage() {
 
           {showForm && (
             <form onSubmit={onAddress} className="mt-6 grid grid-cols-6 gap-4 border border-border p-5" noValidate>
-              <div className="col-span-3"><Field label="Apelido" name="label" defaultValue="Casa" error={} /></div>
-              <div className="col-span-3"><Field label="Quem recebe" name="recipient" defaultValue={profile.data?.full_name ?? ""} error={} /></div>
+              <div className="col-span-3"><Field label="Apelido" name="label" defaultValue="Casa" error={addrErrors["label"]} /></div>
+              <div className="col-span-3"><Field label="Quem recebe" name="recipient" defaultValue={profile.data?.full_name ?? ""} error={addrErrors["recipient"]} /></div>
               <div className="col-span-3">
-                <Field label={cepLoading ? "CEP (buscando...)" : "CEP"} name="cep" inputMode="numeric" placeholder="00000-000" onBlur={(e) => lookupCep(e.target.value)} error={} />
+                <Field label={cepLoading ? "CEP (buscando...)" : "CEP"} name="cep" inputMode="numeric" placeholder="00000-000" onBlur={(e) => lookupCep(e.target.value)} error={addrErrors["cep"]} />
               </div>
-              <div className="col-span-6"><Field label="Rua" name="street" value={addr.street} onChange={(e) => setAddr({ ...addr, street: e.target.value })} error={} /></div>
-              <div className="col-span-2"><Field label="Número" name="number" error={} /></div>
-              <div className="col-span-4"><Field label="Complemento" name="complement" error={} /></div>
-              <div className="col-span-6"><Field label="Bairro" name="district" value={addr.district} onChange={(e) => setAddr({ ...addr, district: e.target.value })} error={} /></div>
-              <div className="col-span-4"><Field label="Cidade" name="city" value={addr.city} onChange={(e) => setAddr({ ...addr, city: e.target.value })} error={} /></div>
-              <div className="col-span-2"><Field label="UF" name="state" maxLength={2} value={addr.state} onChange={(e) => setAddr({ ...addr, state: e.target.value })} error={} /></div>
+              <div className="col-span-6"><Field label="Rua" name="street" value={addr.street} onChange={(e) => setAddr({ ...addr, street: e.target.value })} error={addrErrors["street"]} /></div>
+              <div className="col-span-2"><Field label="Número" name="number" error={addrErrors["number"]} /></div>
+              <div className="col-span-4"><Field label="Complemento" name="complement" error={addrErrors["complement"]} /></div>
+              <div className="col-span-6"><Field label="Bairro" name="district" value={addr.district} onChange={(e) => setAddr({ ...addr, district: e.target.value })} error={addrErrors["district"]} /></div>
+              <div className="col-span-4"><Field label="Cidade" name="city" value={addr.city} onChange={(e) => setAddr({ ...addr, city: e.target.value })} error={addrErrors["city"]} /></div>
+              <div className="col-span-2"><Field label="UF" name="state" maxLength={2} value={addr.state} onChange={(e) => setAddr({ ...addr, state: e.target.value })} error={addrErrors["state"]} /></div>
               <div className="col-span-6 flex gap-3">
                 <Button type="submit" variant="hero" size="lg" disabled={addAddress.isPending}>
                   {addAddress.isPending ? <Loader2 className="animate-spin" /> : "Salvar endereço"}
