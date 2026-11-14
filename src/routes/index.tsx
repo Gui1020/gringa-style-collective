@@ -9,8 +9,8 @@ import { Stars } from "@/components/store/Stars";
 import { isOnSale, productsQueryOptions, recommendationsQueryOptions } from "@/lib/shopify";
 import { latestReviewsQueryOptions } from "@/lib/reviews";
 import heroAsset from "@/assets/hero-gringastore-garagem.jpg.asset.json";
-import roupasAsset from "@/assets/categoria-roupas.jpg.asset.json";
-import calcadosAsset from "@/assets/categoria-calcados-usa.jpg.asset.json";
+import roupasAsset from "@/assets/roupas-editorial-masculino.jpg.asset.json";
+import calcadosAsset from "@/assets/calcados-editorial-premium.jpg.asset.json";
 import marcasAsset from "@/assets/brand/gringastore-marcas.png.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -139,8 +139,8 @@ function Index() {
       {/* Categorias */}
       <section className="mx-auto grid max-w-7xl gap-6 px-4 pb-24 sm:px-6 md:grid-cols-2">
         {[
-          { label: "Roupas", categoria: "roupas" as const, img: roupasAsset.url, sub: "Moletons, camisetas, jeans" },
-          { label: "Calçados", categoria: "calcados" as const, img: calcadosAsset.url, sub: "Tênis, botas e mais" },
+          { label: "Roupas", categoria: "roupas" as const, img: roupasAsset.url, alt: "Moda masculina com jaqueta preta, camiseta branca e jeans em cenário sofisticado", sub: "Moletons, camisetas, jeans" },
+          { label: "Calçados", categoria: "calcados" as const, img: calcadosAsset.url, alt: "Tênis masculinos brancos sobre blocos de concreto em cenário sofisticado", sub: "Tênis, botas e mais" },
         ].map((c) => (
           <Link
             key={c.label}
@@ -151,7 +151,7 @@ function Index() {
           >
             <img
               src={c.img}
-              alt={c.label}
+              alt={c.alt}
               loading="lazy"
               width={1200}
               height={1504}
