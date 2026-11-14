@@ -57,7 +57,7 @@ function Index() {
       <section className="relative isolate overflow-hidden">
         <img
           src={heroImg}
-          alt="Modelo vestindo jaqueta, calça cargo e tênis em frente à bandeira dos EUA"
+          alt="Modelo de jaqueta de couro e tênis brancos em garagem escura com bandeira dos EUA"
           width={1920}
           height={1280}
           className="absolute inset-0 -z-10 h-full w-full animate-kenburns object-cover object-[center_30%] will-change-transform motion-reduce:animate-none"
