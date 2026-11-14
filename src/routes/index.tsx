@@ -8,7 +8,7 @@ import { Newsletter } from "@/components/store/Newsletter";
 import { Stars } from "@/components/store/Stars";
 import { isOnSale, productsQueryOptions, recommendationsQueryOptions } from "@/lib/shopify";
 import { latestReviewsQueryOptions } from "@/lib/reviews";
-import heroImg from "@/assets/hero-gringa-usa.jpg";
+import heroImg from "@/assets/hero-moda-masculina.jpg";
 import roupasImg from "@/assets/categoria-roupas.jpg";
 import calcadosImg from "@/assets/categoria-calcados-usa.jpg";
 import marcasAsset from "@/assets/brand/gringastore-marcas.png.asset.json";
