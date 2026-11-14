@@ -4,8 +4,8 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/store/Field";
+import { fieldErrors } from "@/lib/form";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/useAuth";
@@ -69,7 +69,7 @@ function AuthPage() {
     setErrors({});
     if (mode === "entrar") {
       const parsed = signInSchema.safeParse(form);
-      if (!parsed.success) return setErrors(flatten(parsed.error));
+      if (!parsed.success) return setErrors(fieldErrors(parsed.error));
       setBusy(true);
       const { error } = await supabase.auth.signInWithPassword(parsed.data);
       setBusy(false);
@@ -85,7 +85,7 @@ function AuthPage() {
       toast.success("Bem-vindo de volta!", { position: "top-center" });
     } else {
       const parsed = signUpSchema.safeParse(form);
-      if (!parsed.success) return setErrors(flatten(parsed.error));
+      if (!parsed.success) return setErrors(fieldErrors(parsed.error));
       setBusy(true);
       const { error } = await supabase.auth.signUp({
         email: parsed.data.email,
@@ -186,26 +186,5 @@ function AuthPage() {
         </>
       )}
     </section>
-  );
-}
-
-function flatten(error: z.ZodError) {
-  const out: Record<string, string> = {};
-  for (const issue of error.issues) out[String(issue.path[0])] ??= issue.message;
-  return out;
-}
-
-export function Field({
-  label,
-  name,
-  error,
-  ...props
-}: { label: string; name: string; error?: string } & React.ComponentProps<typeof Input>) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} aria-invalid={!!error} className="h-11" {...props} />
-      {error && <p className="text-sm text-destructive">{error}</p>}
-    </div>
   );
 }
