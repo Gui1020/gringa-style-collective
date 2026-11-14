@@ -5,7 +5,7 @@ export function ProductGrid({ products }: { products: ShopifyProduct[] }) {
   if (products.length === 0) {
     return (
       <div className="border border-dashed border-border py-24 text-center">
-        <p className="font-display text-3xl uppercase">No products found</p>
+        <p className="font-display text-3xl uppercase">Nenhum produto encontrado</p>
         <p className="mt-2 text-sm text-muted-foreground">
           Nenhum produto por aqui ainda — novidades chegando em breve.
         </p>
