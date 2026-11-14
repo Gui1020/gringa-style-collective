@@ -5,11 +5,11 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AccountNav } from "@/components/store/AccountNav";
 import { PageHeader } from "@/components/store/PageHeader";
-import { connectionQueryOptions } from "@/lib/shopify-connection";
+import { checkShopifyConnection, connectionQueryOptions } from "@/lib/shopify-connection";
 import { SHOPIFY_ADMIN_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(connectionQueryOptions()).catch(() => null),
+  loader: ({ context }) => context.queryClient.ensureQueryData(settingsOptions()),
   head: () => ({ meta: [
     { title: "Configuração da loja — Gringastore" },
     { name: "description", content: "Conexão Shopify e publicação da Gringastore." },
@@ -27,7 +27,7 @@ const settingsOptions = () => ({
   ...connectionQueryOptions(),
   queryKey: ["shopify", "settings-status"],
   queryFn: async () => {
-    try { return { result: await connectionQueryOptions().queryFn(), error: false }; }
+    try { return { result: await checkShopifyConnection(), error: false }; }
     catch { return { result: null, error: true }; }
   },
 });
