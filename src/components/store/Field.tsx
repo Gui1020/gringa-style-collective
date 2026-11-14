@@ -7,7 +7,7 @@ export function Field({
   name,
   error,
   ...props
-}: { label: string; name: string; error?: string } & ComponentProps<typeof Input>) {
+}: { label: string; name: string; error?: string | undefined } & ComponentProps<typeof Input>) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={name}>{label}</Label>
