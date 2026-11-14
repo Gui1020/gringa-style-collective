@@ -4,23 +4,24 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductGrid } from "@/components/store/ProductGrid";
 import { productsQueryOptions } from "@/lib/shopify";
-import heroImg from "@/assets/hero-gringa.jpg";
+import heroImg from "@/assets/hero-gringa-usa.jpg";
 import roupasImg from "@/assets/categoria-roupas.jpg";
-import calcadosImg from "@/assets/categoria-calcados.jpg";
+import calcadosImg from "@/assets/categoria-calcados-usa.jpg";
+import marcasAsset from "@/assets/brand/gringastore-marcas.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Gringastore — Roupas e calçados multimarcas" },
+      { title: "Gringastore — As melhores marcas dos EUA" },
       {
         name: "description",
         content:
-          "Descubra roupas e calçados incríveis das melhores marcas na Gringastore. Novidades toda semana.",
+          "Gringastore: roupas e calçados originais das melhores marcas dos EUA — Nike, Adidas, Levi's, Tommy e mais.",
       },
-      { property: "og:title", content: "Gringastore — Roupas e calçados multimarcas" },
+      { property: "og:title", content: "Gringastore — As melhores marcas dos EUA" },
       {
         property: "og:description",
-        content: "Roupas e calçados incríveis das melhores marcas. Novidades toda semana.",
+        content: "Roupas e calçados originais das melhores marcas dos EUA.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const marquee = ["Novidades", "Roupas", "Calçados", "Multimarcas", "Streetwear", "Estilo gringo"];
+const marquee = ["Nike", "Adidas", "Under Armour", "Levi's", "Calvin Klein", "Tommy Hilfiger"];
 
 function Index() {
   const { data: products } = useSuspenseQuery(productsQueryOptions(8));
@@ -50,15 +51,15 @@ function Index() {
         <div className="absolute inset-0 -z-10 bg-hero-fade" />
         <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl flex-col justify-end px-4 pb-16 pt-40 sm:px-6 md:justify-center md:pb-24">
           <p className="animate-rise text-xs font-semibold uppercase tracking-[0.35em] text-primary">
-            Multimarcas • Roupas & Calçados
+            As melhores marcas dos EUA
           </p>
           <h1 className="mt-4 animate-rise font-display text-[18vw] uppercase leading-[0.85] tracking-tight [animation-delay:120ms] md:text-[9rem]">
-            Vista o
+            Direto
             <br />
-            <span className="text-primary">mundo.</span>
+            dos <span className="text-primary">EUA.</span>
           </h1>
           <p className="mt-6 max-w-md animate-rise text-lg text-muted-foreground [animation-delay:240ms]">
-            As peças mais desejadas das melhores marcas, reunidas em um só lugar.
+            Roupas e calçados originais das marcas americanas mais desejadas, reunidos em um só lugar.
           </p>
           <div className="mt-8 flex animate-rise flex-wrap gap-3 [animation-delay:360ms]">
             <Button asChild variant="hero" size="xl">
@@ -83,13 +84,30 @@ function Index() {
               {marquee.map((word) => (
                 <span key={word} className="flex items-center font-display text-3xl uppercase">
                   <span className="px-8">{word}</span>
-                  <span>✦</span>
+                  <span>★</span>
                 </span>
               ))}
             </div>
           ))}
         </div>
       </div>
+
+      {/* Marcas */}
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+          <p className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.35em] text-muted-foreground">
+            Marcas que você encontra aqui
+          </p>
+          <img
+            src={marcasAsset.url}
+            alt="Nike, Adidas, Under Armour, Levi's, Calvin Klein e Tommy Hilfiger"
+            width={1155}
+            height={125}
+            loading="lazy"
+            className="mx-auto w-full max-w-4xl mix-blend-lighten"
+          />
+        </div>
+      </section>
 
       {/* Destaques */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">

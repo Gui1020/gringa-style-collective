@@ -85,15 +85,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Gringastore — Roupas e calçados multimarcas" },
+      { title: "Gringastore — As melhores marcas dos EUA" },
       {
         name: "description",
-        content: "Gringastore: roupas e calçados das melhores marcas, com estilo sem fronteiras.",
+        content: "Gringastore: roupas e calçados originais das melhores marcas dos EUA.",
       },
-      { property: "og:title", content: "Gringastore — Roupas e calçados multimarcas" },
+      { property: "og:title", content: "Gringastore — As melhores marcas dos EUA" },
       {
         property: "og:description",
-        content: "Roupas e calçados das melhores marcas, com estilo sem fronteiras.",
+        content: "Roupas e calçados originais das melhores marcas dos EUA.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -103,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
