@@ -176,10 +176,10 @@
   );
   --gradient-side: linear-gradient(
     90deg,
-    var(--background) 0%,
-    var(--background) 40%,
-    color-mix(in oklab, var(--background) 50%, transparent) 55%,
-    transparent 80%
+    color-mix(in oklab, var(--background) 92%, transparent) 0%,
+    color-mix(in oklab, var(--background) 75%, transparent) 30%,
+    color-mix(in oklab, var(--background) 30%, transparent) 50%,
+    transparent 70%
   );
   --shadow-glow: 0 0 40px -8px color-mix(in oklab, var(--primary) 70%, transparent);
   --gradient-flag: linear-gradient(90deg, var(--navy) 0%, var(--navy) 33%, var(--foreground) 33%, var(--foreground) 66%, var(--primary) 66%, var(--primary) 100%);
