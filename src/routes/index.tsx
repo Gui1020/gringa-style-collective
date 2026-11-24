@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ProductGrid } from "@/components/store/ProductGrid";
 import { ProductRail } from "@/components/store/ProductRail";
 import { Newsletter } from "@/components/store/Newsletter";
+import { Reveal } from "@/components/store/Reveal";
 import { Stars } from "@/components/store/Stars";
 import { isOnSale, productsQueryOptions, recommendationsQueryOptions } from "@/lib/shopify";
 import { latestReviewsQueryOptions } from "@/lib/reviews";
@@ -122,7 +123,7 @@ function Index() {
 
       {/* Marcas */}
       <section className="border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <Reveal className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
           <p className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.35em] text-muted-foreground">
             Marcas que você encontra aqui
           </p>
@@ -134,7 +135,7 @@ function Index() {
             loading="lazy"
             className="mx-auto w-full max-w-4xl mix-blend-lighten"
           />
-        </div>
+        </Reveal>
       </section>
 
       {latest.length === 0 ? (
@@ -147,7 +148,8 @@ function Index() {
       )}
 
       {/* Categorias */}
-      <section className="mx-auto grid max-w-7xl gap-6 px-4 pb-24 sm:px-6 md:grid-cols-2">
+      <section>
+        <Reveal className="mx-auto grid max-w-7xl gap-6 px-4 pb-24 sm:px-6 md:grid-cols-2">
         {[
           { label: "Roupas", categoria: "roupas" as const, img: roupasAsset.url, alt: "Moda masculina com jaqueta preta, camiseta branca e jeans em cenário sofisticado", sub: "Moletons, camisetas, jeans" },
           { label: "Calçados", categoria: "calcados" as const, img: calcadosAsset.url, alt: "Tênis masculinos brancos sobre blocos de concreto em cenário sofisticado", sub: "Tênis, botas e mais" },
@@ -182,15 +184,22 @@ function Index() {
             </div>
           </Link>
         ))}
+        </Reveal>
       </section>
 
-      <ProductRail kicker="Os queridinhos" title="Mais vendidos" products={bestSellers} moreSearch={{ ordem: "populares" }} />
-      <ProductRail kicker="Preço de gringo" title="Ofertas especiais" products={deals} moreSearch={{ oferta: true }} />
-      <ProductRail kicker="Selecionados para você" title="Recomendados" products={recommended} />
+      <Reveal>
+        <ProductRail kicker="Os queridinhos" title="Mais vendidos" products={bestSellers} moreSearch={{ ordem: "populares" }} />
+      </Reveal>
+      <Reveal>
+        <ProductRail kicker="Preço de gringo" title="Ofertas especiais" products={deals} moreSearch={{ oferta: true }} />
+      </Reveal>
+      <Reveal>
+        <ProductRail kicker="Selecionados para você" title="Recomendados" products={recommended} />
+      </Reveal>
 
       {/* Avaliações */}
       <section className="border-y border-border bg-card">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <Reveal className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">Quem comprou, aprovou</p>
           <h2 className="mt-2 font-display text-5xl uppercase md:text-6xl">Avaliações de clientes</h2>
           {reviews.length === 0 ? (
@@ -213,13 +222,13 @@ function Index() {
               ))}
             </ul>
           )}
-        </div>
+        </Reveal>
       </section>
 
       {/* Newsletter */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-1 bg-flag" />
-        <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 py-20 sm:px-6 md:flex-row md:items-center md:justify-between">
+        <Reveal className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 py-20 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="font-display text-5xl uppercase md:text-6xl">
               Fique por dentro <span className="text-primary">primeiro</span>
@@ -227,7 +236,7 @@ function Index() {
             <p className="mt-2 text-muted-foreground">Lançamentos, ofertas e cupons exclusivos no seu e-mail.</p>
           </div>
           <Newsletter />
-        </div>
+        </Reveal>
       </section>
     </>
   );
