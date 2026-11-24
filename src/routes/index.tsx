@@ -8,6 +8,13 @@ import { Newsletter } from "@/components/store/Newsletter";
 import { Stars } from "@/components/store/Stars";
 import { isOnSale, productsQueryOptions, recommendationsQueryOptions } from "@/lib/shopify";
 import { latestReviewsQueryOptions } from "@/lib/reviews";
+import {
+  absoluteUrl,
+  canonicalLink,
+  jsonLdScript,
+  organizationJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo";
 import heroAsset from "@/assets/hero-gringastore-garagem.jpg.asset.json";
 import roupasAsset from "@/assets/roupas-editorial-masculino.jpg.asset.json";
 import calcadosAsset from "@/assets/calcados-editorial-premium.jpg.asset.json";
@@ -29,7 +36,10 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: absoluteUrl("/") },
     ],
+    links: [canonicalLink("/")],
+    scripts: [jsonLdScript([organizationJsonLd(), websiteJsonLd()])],
   }),
   loader: ({ context }) =>
     Promise.all([

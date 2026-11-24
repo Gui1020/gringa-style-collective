@@ -10,19 +10,35 @@ import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductRail } from "@/components/store/ProductRail";
 import { ProductReviews } from "@/components/store/ProductReviews";
 import { Stars } from "@/components/store/Stars";
-import { productQueryOptions, recommendationsQueryOptions } from "@/lib/shopify";
+import { productQueryOptions, recommendationsQueryOptions, getCategoria } from "@/lib/shopify";
 import { averageRating, productReviewsQueryOptions } from "@/lib/reviews";
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  canonicalLink,
+  jsonLdScript,
+  productJsonLd,
+} from "@/lib/seo";
 import { useCartStore } from "@/stores/cartStore";
 import { cn } from "@/lib/utils";
+import { SizeGuide } from "@/components/store/SizeGuide";
+import { isSizeOptionName } from "@/lib/size-guide";
 
 export const Route = createFileRoute("/product/$handle")({
   loader: async ({ context, params }) => {
     const product = await context.queryClient.ensureQueryData(productQueryOptions(params.handle));
     if (!product) throw notFound();
+    const reviews = await context.queryClient
+      .fetchQuery(productReviewsQueryOptions(params.handle))
+      .catch(() => []);
+    const path = `/product/${params.handle}`;
     return {
       title: product.node.title,
       description: product.node.description,
       image: product.node.images.edges[0]?.node.url,
+      vendor: product.node.vendor,
+      path,
+      jsonLd: productJsonLd({ product, path, reviews }),
     };
   },
   head: ({ loaderData }) => {
@@ -31,6 +47,14 @@ export const Route = createFileRoute("/product/$handle")({
     }
     const title = `${loaderData.title} — Gringastore`;
     const description = loaderData.description?.slice(0, 160) || "Produto original na Gringastore.";
+    const crumbs = [
+      { name: "Início", path: "/" },
+      { name: "Loja", path: "/loja" },
+      ...(loaderData.vendor
+        ? [{ name: loaderData.vendor, path: `/loja?marca=${encodeURIComponent(loaderData.vendor)}` }]
+        : []),
+      { name: loaderData.title, path: loaderData.path },
+    ];
     return {
       meta: [
         { title },
@@ -39,6 +63,7 @@ export const Route = createFileRoute("/product/$handle")({
         { property: "og:description", content: description },
         { property: "og:type", content: "product" },
         { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:url", content: absoluteUrl(loaderData.path) },
         ...(loaderData.image
           ? [
               { property: "og:image", content: loaderData.image },
@@ -46,6 +71,8 @@ export const Route = createFileRoute("/product/$handle")({
             ]
           : []),
       ],
+      links: [canonicalLink(loaderData.path)],
+      scripts: [jsonLdScript(loaderData.jsonLd), jsonLdScript(breadcrumbJsonLd(crumbs))],
     };
   },
   notFoundComponent: () => (
@@ -71,6 +98,8 @@ function ProductPage() {
   const { data: reviews = [] } = useQuery(productReviewsQueryOptions(handle));
 
   const realOptions = node.options.filter((o) => !(o.values.length === 1 && o.values[0] === "Default Title"));
+  const hasSizeOption = realOptions.some((o) => isSizeOptionName(o.name));
+  const categoria = getCategoria(product);
   const firstAvailable =
     node.variants.edges.find((v) => v.node.availableForSale)?.node ?? node.variants.edges[0]?.node;
   const [selected, setSelected] = useState<Record<string, string>>(() =>
@@ -175,9 +204,12 @@ function ProductPage() {
 
           {realOptions.map((option) => (
             <div key={option.name} className="mt-6">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                {option.name}: <span className="text-foreground">{selected[option.name]}</span>
-              </p>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  {option.name}: <span className="text-foreground">{selected[option.name]}</span>
+                </p>
+                {isSizeOptionName(option.name) && <SizeGuide categoria={categoria} />}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {option.values.map((value) => {
                   const active = selected[option.name] === value;
@@ -201,6 +233,12 @@ function ProductPage() {
               </div>
             </div>
           ))}
+
+          {!hasSizeOption && (
+            <div className="mt-5">
+              <SizeGuide categoria={categoria} />
+            </div>
+          )}
 
           <div className="mt-8 flex items-center gap-3">
             <div className="flex h-14 items-center border border-border">

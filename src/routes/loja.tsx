@@ -16,6 +16,12 @@ import {
   type Ordem,
 } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  canonicalLink,
+  jsonLdScript,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/loja")({
   validateSearch: (search: Record<string, unknown>): CatalogFilters => parseCatalogSearch(search),
@@ -32,6 +38,16 @@ export const Route = createFileRoute("/loja")({
       { property: "og:description", content: "Roupas e calçados originais das melhores marcas dos EUA." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: absoluteUrl("/loja") },
+    ],
+    links: [canonicalLink("/loja")],
+    scripts: [
+      jsonLdScript(
+        breadcrumbJsonLd([
+          { name: "Início", path: "/" },
+          { name: "Loja", path: "/loja" },
+        ]),
+      ),
     ],
   }),
   component: Loja,
