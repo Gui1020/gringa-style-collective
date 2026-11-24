@@ -85,6 +85,27 @@
   --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-page: page-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-kenburns: kenburns 24s ease-in-out infinite alternate;
+  --animate-glow: glow 3s ease-in-out infinite;
+  --animate-flag-slide: flag-slide 4s linear infinite;
+
+  @keyframes glow {
+    0%,
+    100% {
+      text-shadow: 0 0 18px color-mix(in oklab, var(--primary) 55%, transparent);
+    }
+    50% {
+      text-shadow: 0 0 46px color-mix(in oklab, var(--primary) 90%, transparent);
+    }
+  }
+
+  @keyframes flag-slide {
+    from {
+      background-position: 0% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
 
   @keyframes kenburns {
     from {
@@ -221,6 +242,11 @@
 
 @utility bg-flag {
   background-image: var(--gradient-flag);
+}
+
+@utility bg-flag-slide {
+  background-image: var(--gradient-flag);
+  background-size: 200% 100%;
 }
 
 @utility reveal {

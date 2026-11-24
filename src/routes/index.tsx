@@ -79,13 +79,16 @@ function Index() {
         <div className="absolute inset-0 -z-10 bg-side-fade max-md:hidden" />
         <div className="absolute inset-0 -z-10 bg-hero-fade" />
         <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl flex-col justify-end px-4 pb-16 pt-40 sm:px-6 md:justify-center md:pb-24">
-          <p className="animate-rise text-xs font-semibold uppercase tracking-[0.35em] text-primary">
+          <div className="mb-6 animate-rise">
+            <div className="h-1 w-28 animate-flag-slide bg-flag-slide" />
+          </div>
+          <p className="animate-rise text-xs font-semibold uppercase tracking-[0.35em] text-primary [animation-delay:60ms]">
             As melhores marcas dos EUA
           </p>
           <h1 className="mt-4 animate-rise font-display text-[18vw] uppercase leading-[0.85] tracking-tight [animation-delay:120ms] md:text-[9rem]">
             Direto
             <br />
-            dos <span className="text-primary">EUA.</span>
+            dos <span className="animate-glow text-primary">EUA.</span>
           </h1>
           <p className="mt-6 max-w-md animate-rise text-lg text-muted-foreground [animation-delay:240ms]">
             Roupas e calçados originais das marcas americanas mais desejadas, reunidos em um só lugar.
