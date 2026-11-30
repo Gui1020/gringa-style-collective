@@ -17,6 +17,7 @@ Decisions: name is "Gringastore" (logo). Shopify handles checkout, payments (PIX
 - [ ] Meus pedidos — BLOCKED: needs Shopify Admin API app credentials from owner
 
 ## Phase 5 — Conversão e visibilidade
+- [x] Encontrar produtos: busca centralizada com sugestões enquanto digita e navegação por marcas
 - [x] Dados para o Google: JSON-LD (loja, busca, produto, breadcrumbs) + canonical/og:url em home, loja e produto
 - [x] Guia de medidas na página de produto (P/M/G/GG em cm e numeração de tênis)
 - [ ] Prazo de entrega por CEP na página de produto

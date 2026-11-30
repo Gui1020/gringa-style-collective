@@ -7,8 +7,8 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { useAuth } from "@/hooks/useAuth";
 import { CartDrawer } from "./CartDrawer";
 import { cn } from "@/lib/utils";
-import { getCategoria, productsQueryOptions, type Categoria } from "@/lib/shopify";
-import { hasActiveFilters, type CatalogFilters } from "@/lib/catalog";
+import { formatPrice, getCategoria, productsQueryOptions, type Categoria, type ShopifyProduct } from "@/lib/shopify";
+import { applyFilters, hasActiveFilters, type CatalogFilters } from "@/lib/catalog";
 import { whatsappLink, WHATSAPP_DISPLAY } from "@/lib/site";
 import markAsset from "@/assets/brand/gringastore-mark.png.asset.json";
 import wordmarkAsset from "@/assets/brand/gringastore-wordmark.png.asset.json";
@@ -75,40 +75,82 @@ function SearchForm({
   inputId,
   inputRef,
   showShortcut,
+  products,
+  loading = false,
 }: {
   onDone?: () => void;
   autoFocus?: boolean;
   inputId: string;
   inputRef?: React.RefObject<HTMLInputElement | null>;
   showShortcut?: boolean;
+  products: ShopifyProduct[];
+  loading?: boolean;
 }) {
   const navigate = useNavigate();
   const current = useRouterState({ select: (s) => (s.location.search as { q?: string }).q ?? "" });
   const [value, setValue] = useState(current);
   const [shortcut, setShortcut] = useState("Ctrl K");
+  const [focused, setFocused] = useState(false);
+  const query = value.trim();
+  const suggestions = useMemo(
+    () => (query.length >= 2 ? applyFilters(products, { q: query }).slice(0, 5) : []),
+    [products, query],
+  );
+  const showSuggestions = focused && query.length >= 2;
+  const suggestionsId = `${inputId}-suggestions`;
+
   useEffect(() => setValue(current), [current]);
   useEffect(() => {
     setShortcut(/mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K");
   }, []);
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    navigate({ to: "/loja", search: { q: value.trim() || undefined } });
+
+  const finish = () => {
+    setFocused(false);
     onDone?.();
   };
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    navigate({ to: "/loja", search: { q: query || undefined } });
+    finish();
+  };
+
   return (
-    <form onSubmit={onSubmit} role="search" className="group relative w-full">
+    <form
+      onSubmit={onSubmit}
+      role="search"
+      className="group relative w-full"
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+      }}
+    >
       <label htmlFor={inputId} className="sr-only">
         Buscar produtos
       </label>
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
+      <Search className="pointer-events-none absolute left-3.5 top-5 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
       <input
         id={inputId}
         ref={inputRef}
         type="search"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={showSuggestions}
+        aria-controls={suggestionsId}
         value={value}
         autoFocus={autoFocus}
+        autoComplete="off"
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Buscar produtos, marcas..."
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setFocused(false);
+            e.currentTarget.blur();
+          }
+          if (e.key === "ArrowDown" && showSuggestions) {
+            e.preventDefault();
+            document.getElementById(suggestionsId)?.querySelector<HTMLElement>("a")?.focus();
+          }
+        }}
+        placeholder="Busque por produto ou marca"
         className={cn(
           "h-10 w-full rounded-full border border-border bg-secondary/50 pl-10 text-sm outline-none",
           "transition-all duration-300 placeholder:text-muted-foreground",
@@ -117,9 +159,68 @@ function SearchForm({
         )}
       />
       {showShortcut && (
-        <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-border bg-background px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-wider text-muted-foreground">
+        <kbd className="pointer-events-none absolute right-3 top-5 -translate-y-1/2 rounded border border-border bg-background px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-wider text-muted-foreground">
           {shortcut}
         </kbd>
+      )}
+
+      {showSuggestions && (
+        <div className="absolute inset-x-0 top-full z-50 pt-2">
+          <div className="overflow-hidden border border-border bg-popover text-popover-foreground shadow-card">
+            <p className="border-b border-border px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
+              {loading && products.length === 0
+                ? "Buscando produtos..."
+                : suggestions.length > 0
+                  ? "Produtos encontrados"
+                  : "Nenhum produto encontrado"}
+            </p>
+            {suggestions.length > 0 ? (
+              <ul id={suggestionsId} role="listbox" aria-label="Sugestões de produtos">
+                {suggestions.map((product) => {
+                  const item = product.node;
+                  const image = item.images.edges[0]?.node;
+                  return (
+                    <li key={item.id} role="presentation">
+                      <Link
+                        to="/product/$handle"
+                        params={{ handle: item.handle }}
+                        role="option"
+                        aria-selected="false"
+                        onClick={finish}
+                        className="flex items-center gap-3 border-b border-border/60 px-3 py-2.5 outline-none transition-colors last:border-0 hover:bg-secondary focus-visible:bg-secondary"
+                      >
+                        <div className="h-14 w-12 shrink-0 overflow-hidden bg-card">
+                          {image && <img src={image.url} alt="" className="h-full w-full object-cover" />}
+                        </div>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+                            {item.vendor}
+                          </span>
+                          <span className="mt-0.5 block truncate text-sm font-semibold">{item.title}</span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {formatPrice(item.priceRange.minVariantPrice)}
+                          </span>
+                        </span>
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p id={suggestionsId} className="px-4 py-3 text-sm text-muted-foreground">
+                Tente outro produto ou marca.
+              </p>
+            )}
+            <button
+              type="submit"
+              className="flex w-full items-center justify-between border-t border-border bg-secondary/40 px-4 py-3 text-left text-[11px] font-bold uppercase tracking-[0.18em] text-primary outline-none transition-colors hover:bg-secondary focus-visible:bg-secondary"
+            >
+              Ver todos os resultados
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
       )}
     </form>
   );
@@ -373,15 +474,11 @@ export function SiteHeader() {
 
         <DesktopNav filters={filters} onLoja={pathname === "/loja"} brandsByCategory={brandsByCategory} />
 
-        <div className="ml-auto hidden w-72 xl:block 2xl:w-80">
-          <SearchForm inputId="site-search" inputRef={barInputRef} showShortcut />
-        </div>
-
-        <div className="ml-auto flex items-center gap-1 xl:ml-0">
+        <div className="ml-auto flex items-center gap-1">
           <Button
             variant="ghost"
             size="icon"
-            className="xl:hidden"
+            className="lg:hidden"
             aria-label="Buscar"
             onClick={() => setSearchOpen((v) => !v)}
           >
@@ -401,12 +498,30 @@ export function SiteHeader() {
         </div>
       </div>
 
+      <div className="hidden border-t border-border/50 lg:block">
+        <div className="mx-auto max-w-xl px-6 py-2.5">
+          <SearchForm
+            inputId="site-search"
+            inputRef={barInputRef}
+            products={products ?? []}
+            loading={!products}
+            showShortcut
+          />
+        </div>
+      </div>
+
       {searchOpen && (
         <div
-          className="border-t border-border/60 px-4 py-3 xl:hidden"
+          className="border-t border-border/60 px-4 py-3 lg:hidden"
           onKeyDown={(e) => e.key === "Escape" && setSearchOpen(false)}
         >
-          <SearchForm autoFocus inputId="site-search-mobile" onDone={() => setSearchOpen(false)} />
+          <SearchForm
+            autoFocus
+            inputId="site-search-mobile"
+            products={products ?? []}
+            loading={!products}
+            onDone={() => setSearchOpen(false)}
+          />
         </div>
       )}
     </header>
