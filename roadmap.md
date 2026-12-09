@@ -10,7 +10,7 @@ Decisions: name is "Gringastore" (logo). Shopify handles checkout, payments (PIX
 - [x] Cart page with coupon (Shopify discount codes), subtotal, total; shipping at Shopify checkout
 - [x] Institutional pages: sobre, contato, FAQ, privacidade, trocas, termos, rastreio
 - [x] WhatsApp button, custom 404
-- [ ] Expandir catálogo com novos produtos e boas fotos oficiais de referência, mantendo preço e venda pendentes
+- [x] Catálogo expandido com 14 produtos masculinos das seis marcas, 41 fotos oficiais de referência e 69 variações; preço e venda continuam pendentes
 
 ## Phase 4 — Accounts (Lovable Cloud)
 - [x] Sign up, login, logout, password reset
