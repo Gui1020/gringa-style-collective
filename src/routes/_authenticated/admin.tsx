@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/store/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { SHOPIFY_ADMIN_URL } from "@/lib/site";
+import { newsletterCsv } from "@/lib/csv";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async ({ context }) => {
@@ -104,8 +105,8 @@ function AdminDashboard() {
   });
 
   const exportCsv = () => {
-    const rows = ["email,data", ...(subscribers.data ?? []).map((s) => `${s.email},${s.created_at}`)];
-    const url = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+    const csv = newsletterCsv(subscribers.data ?? []);
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = "newsletter-gringastore.csv";

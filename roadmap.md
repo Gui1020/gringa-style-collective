@@ -26,6 +26,7 @@ Decisions: name is "Gringastore" (logo). Shopify handles checkout, payments (PIX
 - [ ] Google Analytics / Meta Pixel — needs IDs from owner
 
 ## Later / blocked
+- [x] Corrigir somente os dois alertas selecionados: fórmulas na exportação e consulta de permissões de outras contas
 - [x] Configuration page — Shopify connection check and Lovable publishing guidance, preserving storefront
 - [x] Product photos — matching official reference photos uploaded to seven Shopify products; commercial reuse authorization remains for owner to confirm
 - [x] Hero background: men's-fashion image with slow zoom animation

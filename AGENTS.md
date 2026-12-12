@@ -35,3 +35,5 @@ use the editor.
 - The cart store uses `skipHydration` and is rehydrated in `useCartSync` after mount, so SSR and the first client render match.
 - Category filtering ("roupas" vs "calcados") is derived from each product's Shopify product type/title in `getCategoria`; brands come from the Shopify vendor field.
 - Account settings offer read-only Storefront diagnostics to signed-in users; publication remains in the Lovable editor because deployed app code cannot deploy itself or inspect hosting settings.
+- Serialize newsletter exports through the shared CSV helper so untrusted cells remain literal spreadsheet text.
+- Role lookup must be authenticated and scoped to the caller's identity in the database function, so callers cannot probe other accounts.
