@@ -8,8 +8,20 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv } from "vite";
+import { cloudBrowserDefines } from "./cloud-build-env";
 
 export default defineConfig({
+  // Refuse to ship a blank-screen bundle when managed browser bindings are absent.
+  vite: {
+    plugins: [{
+      name: "gringastore:validate-cloud-browser-env",
+      apply: "build",
+      config(_config, { mode }) {
+        return { define: cloudBrowserDefines(loadEnv(mode, process.cwd(), "VITE_")) };
+      },
+    }],
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
