@@ -37,4 +37,3 @@ use the editor.
 - Account settings offer read-only Storefront diagnostics to signed-in users; publication remains in the Lovable editor because deployed app code cannot deploy itself or inspect hosting settings.
 - Serialize newsletter exports through the shared CSV helper so untrusted cells remain literal spreadsheet text.
 - Role lookup must be authenticated and scoped to the caller's identity in the database function, so callers cannot probe other accounts.
-- Validate managed public Cloud browser settings before production builds in cloud-build-env.ts; fail instead of shipping a broken client, and never substitute server credentials.
